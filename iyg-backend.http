@@ -1,0 +1,20 @@
+﻿@iyg_backend_HostAddress = https://localhost:7114
+@iyg_frontend_HostAddress = http://localhost:4200
+
+PUT {{iyg_backend_HostAddress}}/auth/signup
+Content-Type: application/json
+{
+  "name":"Santiago",
+  "username":"dahgo",
+  "password":"secreto"
+}
+
+###
+
+PUT {{iyg_frontend_HostAddress}}/auth/signup
+Content-Type: application/json
+{
+  "name":"Santiago",
+  "username":"dahgo",
+  "password":"secreto"
+}
