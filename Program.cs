@@ -34,6 +34,10 @@ app.UseAuthorization();
 
 app.UsePathBase("/api");
 
+// -------------------------
+// AUTH
+// -------------------------
+
 app.MapPut("/auth/signup", async (inputModels.User body, IDbContextFactory<dbModels.IyGdbContext> dbFactory) => {
     if (body.name is null)
         return Results.BadRequest();
@@ -82,6 +86,43 @@ app.MapPost("/auth/login", async (HttpContext context, inputModels.User body, ID
     return Results.Ok();
 }).AllowAnonymous();
 
-//app.MapPost("")
+app.MapPost("/auth/logout", async (HttpContext context) =>
+{
+    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+    return Results.Ok();
+}).RequireAuthorization();
+
+
+// -------------------------
+// Externals
+// -------------------------
+
+app.MapPut("/externals/insert", async (dbModels.TTercero body, IDbContextFactory<dbModels.IyGdbContext> dbFactory) => {
+    using var db = dbFactory.CreateDbContext();
+
+    dbModels.TTercero? tercero = db.TTerceros.FirstOrDefault(x => x.IdTercero.ToLower().Equals(body.IdTercero.ToLower()));
+    if (tercero is not null)
+        return Results.Conflict(tercero.IdTercero);
+
+    db.TTerceros.Add(body);
+    await db.SaveChangesAsync();
+
+    return Results.Created();
+}).RequireAuthorization();
+
+app.MapPut("/externals/update", async (dbModels.TTercero body, IDbContextFactory<dbModels.IyGdbContext> dbFactory) => {
+    using var db = dbFactory.CreateDbContext();
+
+    dbModels.TTercero? tercero = db.TTerceros.FirstOrDefault(x => x.IdTercero.ToLower().Equals(body.IdTercero.ToLower()));
+    if (tercero is not null)
+        return Results.Conflict(tercero.IdTercero);
+
+    db.TTerceros.Add(body);
+    await db.SaveChangesAsync();
+
+    return Results.Created();
+}).RequireAuthorization();
+
 
 app.Run();
